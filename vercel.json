@@ -9,5 +9,23 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/galerias/css/style.css",
+      "destination": "/galerias/_estilos_funcoes/css/style.css"
+    },
+    {
+      "source": "/galerias/js/:arquivo",
+      "destination": "/galerias/_estilos_funcoes/js/:arquivo"
+    },
+    {
+      "source": "/galerias/:galeria/css/style.css",
+      "destination": "/galerias/_estilos_funcoes/css/style.css"
+    },
+    {
+      "source": "/galerias/:galeria/js/:arquivo",
+      "destination": "/galerias/_estilos_funcoes/js/:arquivo"
+    }
   ]
 }

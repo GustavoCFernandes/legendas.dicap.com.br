@@ -308,6 +308,10 @@ function enviarWhatsApp() {
            
         };
         const play = makeButton('Reproduzir', 'play', togglePlay);
+        const playIcon = play.firstElementChild;
+        const pauseIcon = icon('pause');
+        pauseIcon.setAttribute('hidden', '');
+        play.append(pauseIcon);
         const back = makeButton('Retroceder', 'back', () => seek(-1));
         const next = makeButton('Avançar', 'next', () => seek(1));
         const fullscreen = makeButton('Tela cheia', 'fullscreen', async () => {
@@ -380,6 +384,10 @@ function enviarWhatsApp() {
                 if (video.volume === 0) video.volume = lastAudibleVolume;
             } else video.muted = true;
         }, 'player-mute');
+        const volumeIcon = mute.firstElementChild;
+        const mutedIcon = icon('muted');
+        mutedIcon.setAttribute('hidden', '');
+        mute.append(mutedIcon);
         const volumeGroup = document.createElement('div'); volumeGroup.className = 'player-volume';
         volumeGroup.setAttribute('role', 'group'); volumeGroup.setAttribute('aria-label', 'Volume do vídeo');
         volumeGroup.append(mute, volumeLabel);
@@ -411,13 +419,23 @@ function enviarWhatsApp() {
             progress.value = String(video.currentTime || 0);
             progress.setAttribute('aria-valuetext', formatTime(video.currentTime));
             time.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
-            play.replaceChildren(icon(video.paused ? 'play' : 'pause'));
-            play.setAttribute('aria-label', video.paused ? 'Reproduzir' : 'Pausar'); play.title = play.getAttribute('aria-label');
+            // Mantém os nós sob o ponteiro estáveis entre pointerdown e click.
+            const playLabel = video.paused ? 'Reproduzir' : 'Pausar';
+            if (play.getAttribute('aria-label') !== playLabel) {
+                playIcon.toggleAttribute('hidden', !video.paused);
+                pauseIcon.toggleAttribute('hidden', video.paused);
+                play.setAttribute('aria-label', playLabel);
+                play.title = playLabel;
+            }
             volume.value = String(video.muted ? 0 : video.volume);
             const silent = video.muted || video.volume === 0;
-            mute.replaceChildren(icon(silent ? 'muted' : 'volume'));
-            mute.setAttribute('aria-label', silent ? 'Ativar som' : 'Silenciar');
-            mute.title = mute.getAttribute('aria-label');
+            const muteLabel = silent ? 'Ativar som' : 'Silenciar';
+            if (mute.getAttribute('aria-label') !== muteLabel) {
+                volumeIcon.toggleAttribute('hidden', silent);
+                mutedIcon.toggleAttribute('hidden', !silent);
+                mute.setAttribute('aria-label', muteLabel);
+                mute.title = muteLabel;
+            }
             volume.setAttribute('aria-valuetext', Math.round(Number(volume.value) * 100) + '%');
             if (!video.muted && video.volume > 0) lastAudibleVolume = video.volume;
         };
